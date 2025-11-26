@@ -1,0 +1,142 @@
+#==================================================================================================
+# Project Metadata and Core Configuration
+#==================================================================================================
+
+# Defines the package name, version, and basic information
+[project]
+name = "bayesian-ensemble-stock-prediction"
+version = "0.1.0"
+description = "Hybrid stock forecasting using ARIMA, LSTM, and Bayesian ensemble."
+readme = "README.md"
+
+# Project authors and maintainers
+authors = [
+    { name = "Egor Seliunin"},
+]
+maintainers = [
+    { name = "Egor Seliunin"},
+]
+
+# Python version constraint: supports 3.13.x and above
+requires-python = ">=3.13"
+
+#--------------------------------------------------------------------------------------------------
+# Production Dependencies
+#--------------------------------------------------------------------------------------------------
+
+# Core dependencies required for the package to run
+# These will be installed when the package is installed with: uv sync
+
+dependencies = [
+
+]
+
+#--------------------------------------------------------------------------------------------------
+# Quick Reference: Common Ruff Commands
+#--------------------------------------------------------------------------------------------------
+# Check linting issues:       uv run ruff check .
+# Auto-fix issues:            uv run ruff check --fix .
+# Format code:                uv run ruff format .
+# Check format only:          uv run ruff format --check .
+# Run both lint and format:   uv run ruff check . && uv run ruff format .
+#
+# See README.md for complete documentation on code quality tools
+
+#==================================================================================================
+# Development Dependencies
+#==================================================================================================
+
+# Optional dependencies for development, testing, and code quality
+# Install with: uv sync --group dev
+# Not included in production builds
+[dependency-groups]
+dev = [
+    "mypy>=1.18.2",
+    "pre-commit>=4.5.0", # Git hooks for automated code quality checks
+    "pytest>=8.4.2", # Testing framework for unit and integration tests
+    "pytest-cov>=7.0.0", # Code coverage reporting for pytest
+    "ruff>=0.14.5", # Fast Python linter and formatter (replaces flake8, black, isort)
+]
+
+#==================================================================================================
+# Code Quality Tools Configuration
+#==================================================================================================
+
+#--------------------------------------------------------------------------------------------------
+# Ruff: Fast Python Linter and Formatter
+#--------------------------------------------------------------------------------------------------
+# Ruff is an extremely fast Python linter and code formatter written in Rust
+# It replaces multiple tools: flake8, isort, pyupgrade, black, and more
+# Documentation: https://docs.astral.sh/ruff/
+
+[tool.ruff]
+line-length = 100  # Maximum line length for code formatting
+
+# Enforce 4-space indentation
+indent-width = 4
+
+#--------------------------------------------------------------------------------------------------
+# Ruff Linting Rules
+#--------------------------------------------------------------------------------------------------
+# Select specific rule sets to enforce code quality standards
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors (PEP 8 style violations)
+    "F",  # pyflakes (undefined names, unused imports, etc.)
+    "I",  # isort (import sorting and organization)
+    "B",  # flake8-bugbear (common bugs and design problems)
+    "D",  # pydocstyle (docstring conventions and documentation)
+    "W",  # pycodestyle warnings (includes W191 for tabs)
+]
+
+# Docstring convention configuration
+# Enforces numpy-style docstrings for consistency across the project
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+#--------------------------------------------------------------------------------------------------
+# Pytest: Testing Framework Configuration
+#--------------------------------------------------------------------------------------------------
+# Configure pytest behavior for test discovery and execution
+[tool.pytest.ini_options]
+pythonpath = ["src"]              # Add src directory to Python path for imports
+testpaths = ["tests"]             # Directory containing test files
+python_files = ["test_*.py"]      # Pattern for test file names
+python_classes = ["Test*"]        # Pattern for test class names
+python_functions = ["test_*"]     # Pattern for test function names
+
+#--------------------------------------------------------------------------------------------------
+# Mypy: Static Type Checker Configuration
+#--------------------------------------------------------------------------------------------------
+# Mypy performs static type checking to catch type-related bugs before runtime
+# Documentation: https://mypy.readthedocs.io/
+[tool.mypy]
+python_version = "3.10"           # Match project Python version requirement
+warn_return_any = true            # Warn when returning values of type Any
+warn_unused_configs = true        # Warn about unused mypy configuration settings
+disallow_untyped_defs = false     # Allow functions without type annotations (set to true for strict mode)
+ignore_missing_imports = true     # Ignore imports that don't have type stubs
+check_untyped_defs = true         # Check function bodies even without type annotations
+warn_redundant_casts = true       # Warn about unnecessary type casts
+warn_unused_ignores = true        # Warn about unused '# type: ignore' comments
+no_implicit_optional = true       # Require explicit Optional[] for parameters with None default
+strict_equality = true            # Prohibit equality checks between incompatible types
+
+# Module-specific overrides for stricter checking on core modules
+[[tool.mypy.overrides]]
+module = [
+    "media_mmm_bayesian_pipeline.config",
+    "media_mmm_bayesian_pipeline.constants",
+    "media_mmm_bayesian_pipeline.validations.*",
+]
+disallow_untyped_defs = true      # Require type annotations for these critical modules
+disallow_any_generics = true      # Require specific types in generics (not Any)
+
+# Ignore type checking for third-party libraries without type stubs
+[[tool.mypy.overrides]]
+module = [
+    "aml.*",
+    "coolname.*",
+    "pytensils.*",
+]
+ignore_missing_imports = true
